@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ski Day Tracker</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --ice: #e8f4fd;
+            --sky: #a8d8ea;
+            --deep: #1a2f4a;
+            --mid: #2c4a6e;
+            --snow: #f5f9fc;
+            --accent: #4ab3e8;
+            --powder: #d4ecf7;
+            --text: #1a2f4a;
+            --muted: #6b8cad;
+            --card: #ffffff;
+            --red: #e05c5c;
+            --green: #4caf82;
+            --yellow: #f5c842;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: linear-gradient(160deg, #c9e8f5 0%, #e8f4fd 40%, #f0f8ff 100%);
+            min-height: 100vh;
+            color: var(--text);
+        }
+
+        /* Top nav back link */
+        .topnav {
+            background: var(--deep);
+            padding: 10px 24px;
+            display: flex;
+            gap: 20px;
+        }
+        .topnav a {
+            color: var(--sky);
+            text-decoration: none;
+            font-size: 13px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            font-weight: 500;
+        }
+        .topnav a:hover { color: white; }
+
+        /* Header */
+        .header {
+            background: var(--deep);
+            padding: 40px 24px 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -60px; left: -60px;
+            width: 200px; height: 200px;
+            background: radial-gradient(circle, rgba(74,179,232,0.2), transparent);
+            border-radius: 50%;
+        }
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: -40px; right: -40px;
+            width: 150px; height: 150px;
+            background: radial-gradient(circle, rgba(168,216,234,0.15), transparent);
+            border-radius: 50%;
+        }
+        .header h1 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 52px;
+            color: white;
+            letter-spacing: 4px;
+            line-height: 1;
+        }
+        .header p {
+            color: var(--sky);
+            font-size: 14px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-top: 6px;
+        }
+
+        /* Main layout */
+        .container {
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        /* Stats bar */
+        .stats-bar {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        .stat-card {
+            background: var(--deep);
+            color: white;
+            border-radius: 12px;
+            padding: 16px 22px;
+            flex: 1;
+            min-width: 130px;
+            text-align: center;
+        }
+        .stat-number {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 38px;
+            color: var(--accent);
+            line-height: 1;
+        }
+        .stat-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--sky);
+            margin-top: 4px;
+        }
+
+        /* Form */
+        .form-card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 28px;
+            box-shadow: 0 4px 24px rgba(26,47,74,0.1);
+            margin-bottom: 30px;
+        }
+        .form-card h2 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 26px;
+            letter-spacing: 2px;
+            color: var(--deep);
+            margin-bottom: 20px;
+            border-bottom: 3px solid var(--accent);
+            padding-bottom: 10px;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .form-group.full { grid-column: 1 / -1; }
+        label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--muted);
+            font-weight: 600;
+        }
+        input, select, textarea {
+            border: 2px solid var(--powder);
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 15px;
+            color: var(--text);
+            background: var(--snow);
+            transition: border-color 0.2s;
+            outline: none;
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--accent);
+            background: white;
+        }
+        textarea { resize: vertical; min-height: 70px; }
+
+        /* Star rating */
+        .star-group { display: flex; gap: 6px; align-items: center; }
+        .star {
+            font-size: 26px;
+            cursor: pointer;
+            color: #ddd;
+            transition: color 0.15s, transform 0.15s;
+            user-select: none;
+        }
+        .star:hover, .star.active { color: var(--yellow); transform: scale(1.15); }
+
+        /* Snow type buttons */
+        .snow-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+        .snow-btn {
+            padding: 8px 16px;
+            border: 2px solid var(--powder);
+            border-radius: 20px;
+            background: var(--snow);
+            cursor: pointer;
+            font-size: 13px;
+            font-family: 'DM Sans', sans-serif;
+            color: var(--muted);
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+        .snow-btn:hover { border-color: var(--accent); color: var(--accent); }
+        .snow-btn.selected { background: var(--accent); border-color: var(--accent); color: white; }
+
+        /* Submit button */
+        .submit-btn {
+            background: var(--deep);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 14px 32px;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 20px;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            margin-top: 10px;
+            width: 100%;
+        }
+        .submit-btn:hover { background: var(--mid); transform: translateY(-1px); }
+        .submit-btn:active { transform: translateY(0); }
+
+        /* Log entries */
+        .log-section h2 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 26px;
+            letter-spacing: 2px;
+            color: var(--deep);
+            margin-bottom: 16px;
+            border-bottom: 3px solid var(--accent);
+            padding-bottom: 10px;
+        }
+        .no-entries {
+            text-align: center;
+            color: var(--muted);
+            padding: 40px;
+            background: var(--card);
+            border-radius: 16px;
+            font-size: 15px;
+        }
+        .entry-card {
+            background: var(--card);
+            border-radius: 14px;
+            padding: 20px 24px;
+            margin-bottom: 14px;
+            box-shadow: 0 2px 12px rgba(26,47,74,0.08);
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 12px;
+            align-items: start;
+            border-left: 5px solid var(--accent);
+            animation: slideIn 0.3s ease;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .entry-resort {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 22px;
+            letter-spacing: 1px;
+            color: var(--deep);
+        }
+        .entry-date {
+            font-size: 12px;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+        }
+        .entry-meta {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+        .tag {
+            background: var(--powder);
+            color: var(--mid);
+            border-radius: 20px;
+            padding: 3px 12px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .tag.powder { background: #d4ecf7; color: #2c7bb5; }
+        .tag.packed { background: #e8f5e9; color: #2e7d32; }
+        .tag.icy { background: #e3f2fd; color: #1565c0; }
+        .tag.groomed { background: #f3e5f5; color: #6a1b9a; }
+        .tag.crud { background: #fff3e0; color: #e65100; }
+        .entry-stars { font-size: 18px; color: var(--yellow); }
+        .entry-notes {
+            font-size: 14px;
+            color: var(--muted);
+            margin-top: 6px;
+            font-style: italic;
+        }
+        .delete-btn {
+            background: none;
+            border: none;
+            color: #ccc;
+            cursor: pointer;
+            font-size: 18px;
+            padding: 4px;
+            transition: color 0.2s;
+        }
+        .delete-btn:hover { color: var(--red); }
+
+        /* Temp badge colors */
+        .temp-cold { color: #2c7bb5; font-weight: 600; }
+        .temp-cool { color: #27ae60; font-weight: 600; }
+        .temp-warm { color: #e67e22; font-weight: 600; }
+
+        @media (max-width: 600px) {
+            .form-grid { grid-template-columns: 1fr; }
+            .header h1 { font-size: 38px; }
+            .stat-number { font-size: 28px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="topnav">
+        <a href="index.html">Resume</a>
+        <a href="fromscratch.html">Skiing Page</a>
+    </div>
+
+    <div class="header">
+        <h1>Ski Day Tracker</h1>
+        <p>Log your days on the mountain</p>
+    </div>
+
+    <div class="container">
+
+        <!-- Stats Bar -->
+        <div class="stats-bar">
+            <div class="stat-card">
+                <div class="stat-number" id="totalDays">0</div>
+                <div class="stat-label">Days Logged</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="avgRating">—</div>
+                <div class="stat-label">Avg Rating</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="topResort">—</div>
+                <div class="stat-label">Most Visited</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="bestSnow">—</div>
+                <div class="stat-label">Best Snow Type</div>
+            </div>
+        </div>
+
+        <!-- Log Form -->
+        <div class="form-card">
+            <h2>Log a Ski Day</h2>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Resort Name</label>
+                    <input type="text" id="resort" placeholder="e.g. Park City" />
+                </div>
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" id="date" />
+                </div>
+                <div class="form-group">
+                    <label>Temperature (°F)</label>
+                    <input type="number" id="temp" placeholder="e.g. 28" />
+                </div>
+                <div class="form-group">
+                    <label>Fresh Snow (inches)</label>
+                    <input type="number" id="snowfall" placeholder="e.g. 6" min="0" />
+                </div>
+                <div class="form-group full">
+                    <label>Snow Conditions</label>
+                    <div class="snow-buttons">
+                        <button class="snow-btn" onclick="toggleSnow(this, 'Powder')">❄️ Powder</button>
+                        <button class="snow-btn" onclick="toggleSnow(this, 'Packed')">🏔️ Packed</button>
+                        <button class="snow-btn" onclick="toggleSnow(this, 'Groomed')">✅ Groomed</button>
+                        <button class="snow-btn" onclick="toggleSnow(this, 'Icy')">🧊 Icy</button>
+                        <button class="snow-btn" onclick="toggleSnow(this, 'Crud')">💩 Crud</button>
+                    </div>
+                </div>
+                <div class="form-group full">
+                    <label>Overall Rating</label>
+                    <div class="star-group">
+                        <span class="star" onclick="setRating(1)">★</span>
+                        <span class="star" onclick="setRating(2)">★</span>
+                        <span class="star" onclick="setRating(3)">★</span>
+                        <span class="star" onclick="setRating(4)">★</span>
+                        <span class="star" onclick="setRating(5)">★</span>
+                    </div>
+                </div>
+                <div class="form-group full">
+                    <label>Notes</label>
+                    <textarea id="notes" placeholder="How were the runs? Any highlights?"></textarea>
+                </div>
+            </div>
+            <button class="submit-btn" onclick="logDay()">+ LOG THIS DAY</button>
+        </div>
+
+        <!-- Log Entries -->
+        <div class="log-section">
+            <h2>Your Ski Log</h2>
+            <div id="entriesList">
+                <div class="no-entries">No ski days logged yet. Get out there! 🎿</div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        let entries = [];
+        let currentRating = 0;
+        let selectedSnow = [];
+
+        // Set today's date as default
+        document.getElementById('date').valueAsDate = new Date();
+
+        function toggleSnow(btn, type) {
+            if (btn.classList.contains('selected')) {
+                btn.classList.remove('selected');
+                selectedSnow = selectedSnow.filter(s => s !== type);
+            } else {
+                btn.classList.add('selected');
+                selectedSnow.push(type);
+            }
+        }
+
+        function setRating(n) {
+            currentRating = n;
+            document.querySelectorAll('.star').forEach((s, i) => {
+                s.classList.toggle('active', i < n);
+            });
+        }
+
+        function logDay() {
+            const resort = document.getElementById('resort').value.trim();
+            const date = document.getElementById('date').value;
+            const temp = document.getElementById('temp').value;
+            const snowfall = document.getElementById('snowfall').value;
+            const notes = document.getElementById('notes').value.trim();
+
+            if (!resort || !date) {
+                alert('Please enter at least a resort name and date!');
+                return;
+            }
+
+            const entry = {
+                id: Date.now(),
+                resort,
+                date,
+                temp: temp || null,
+                snowfall: snowfall || null,
+                snow: [...selectedSnow],
+                rating: currentRating,
+                notes
+            };
+
+            entries.unshift(entry);
+            renderEntries();
+            updateStats();
+            resetForm();
+        }
+
+        function resetForm() {
+            document.getElementById('resort').value = '';
+            document.getElementById('date').valueAsDate = new Date();
+            document.getElementById('temp').value = '';
+            document.getElementById('snowfall').value = '';
+            document.getElementById('notes').value = '';
+            document.querySelectorAll('.snow-btn').forEach(b => b.classList.remove('selected'));
+            document.querySelectorAll('.star').forEach(s => s.classList.remove('active'));
+            selectedSnow = [];
+            currentRating = 0;
+        }
+
+        function deleteEntry(id) {
+            entries = entries.filter(e => e.id !== id);
+            renderEntries();
+            updateStats();
+        }
+
+        function renderEntries() {
+            const list = document.getElementById('entriesList');
+            if (entries.length === 0) {
+                list.innerHTML = '<div class="no-entries">No ski days logged yet. Get out there! 🎿</div>';
+                return;
+            }
+
+            list.innerHTML = entries.map(e => {
+                const stars = e.rating > 0 ? '★'.repeat(e.rating) + '☆'.repeat(5 - e.rating) : 'No rating';
+                const tempClass = e.temp < 20 ? 'temp-cold' : e.temp < 35 ? 'temp-cool' : 'temp-warm';
+                const formattedDate = e.date ? new Date(e.date + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+
+                const tags = e.snow.map(s =>
+                    `<span class="tag ${s.toLowerCase()}">${s}</span>`
+                ).join('');
+
+                const metaItems = [];
+                if (e.temp) metaItems.push(`<span class="${tempClass}">${e.temp}°F</span>`);
+                if (e.snowfall) metaItems.push(`<span class="tag">❄️ ${e.snowfall}"</span>`);
+
+                return `
+                    <div class="entry-card">
+                        <div>
+                            <div class="entry-date">${formattedDate}</div>
+                            <div class="entry-resort">${e.resort}</div>
+                            <div class="entry-stars">${stars}</div>
+                            <div class="entry-meta">${tags}${metaItems.join('')}</div>
+                            ${e.notes ? `<div class="entry-notes">"${e.notes}"</div>` : ''}
+                        </div>
+                        <button class="delete-btn" onclick="deleteEntry(${e.id})" title="Delete">✕</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateStats() {
+            document.getElementById('totalDays').textContent = entries.length;
+
+            // Avg rating
+            const rated = entries.filter(e => e.rating > 0);
+            if (rated.length > 0) {
+                const avg = rated.reduce((sum, e) => sum + e.rating, 0) / rated.length;
+                document.getElementById('avgRating').textContent = avg.toFixed(1) + '★';
+            } else {
+                document.getElementById('avgRating').textContent = '—';
+            }
+
+            // Most visited resort
+            if (entries.length > 0) {
+                const counts = {};
+                entries.forEach(e => counts[e.resort] = (counts[e.resort] || 0) + 1);
+                const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+                const shortName = top[0].split(' ')[0];
+                document.getElementById('topResort').textContent = shortName;
+            } else {
+                document.getElementById('topResort').textContent = '—';
+            }
+
+            // Most common snow type
+            const snowCounts = {};
+            entries.forEach(e => e.snow.forEach(s => snowCounts[s] = (snowCounts[s] || 0) + 1));
+            const snowEntries = Object.entries(snowCounts);
+            if (snowEntries.length > 0) {
+                const bestSnow = snowEntries.sort((a, b) => b[1] - a[1])[0][0];
+                document.getElementById('bestSnow').textContent = bestSnow;
+            } else {
+                document.getElementById('bestSnow').textContent = '—';
+            }
+        }
+    </script>
+
+</body>
+</html>
